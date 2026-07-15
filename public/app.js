@@ -5,9 +5,21 @@ const urlInput = document.querySelector("#url");
 const submitButton = form.querySelector(".run-button");
 const goalInput = document.querySelector("#goal");
 const maxStepsInput = document.querySelector("#max-steps");
+const urlHint = document.querySelector("#url-hint");
 
 const fixtureUrl = (name) => `${window.location.origin}/demo/${name}.html`;
 urlInput.value = fixtureUrl("broken");
+
+fetch("/api/config")
+  .then((response) => response.json())
+  .then((config) => {
+    if (!config.demoOnly) return;
+    urlInput.readOnly = true;
+    urlHint.textContent = "The public judge demo is restricted to the included proof fixtures to protect API credits. Clone the repository to test another authorized URL.";
+  })
+  .catch(() => {
+    // The journey endpoint remains the source of truth if runtime configuration is unavailable.
+  });
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);

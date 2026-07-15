@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: aria-journey
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-5.6
+      - key: DEMO_ONLY
+        value: "true"
+      - key: RUNS_PER_IP_PER_HOUR
+        value: "12"
+      - key: RUNS_GLOBAL_PER_HOUR
+        value: "60"
