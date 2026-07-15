@@ -24,7 +24,9 @@ form.addEventListener("submit", async (event) => {
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || "Journey request failed.");
     status.textContent = `Journey finished with outcome: ${payload.status}.`;
-    result.innerHTML = `<h3>${escapeHtml(payload.status.replace("_", " "))}</h3><p>${escapeHtml(payload.summary)}</p><details><summary>Review ${payload.steps.length} journey steps</summary><ol>${payload.steps.map((step) => `<li><p><strong>${escapeHtml(step.action.kind)}</strong>: ${escapeHtml(step.action.reason)}</p><p>${escapeHtml(step.result)}</p></li>`).join("")}</ol></details><p>Run ID: <code>${escapeHtml(payload.id)}</code></p>`;
+    const finalAction = payload.steps.at(-1)?.action;
+    const repair = finalAction?.kind === "barrier" ? `<h4>Suggested repair</h4><p>${escapeHtml(finalAction.suggestedFix)}</p><h4>Grounded evidence</h4><p>${escapeHtml(finalAction.evidence)}</p>` : "";
+    result.innerHTML = `<h3>${escapeHtml(payload.status.replace("_", " "))}</h3><p>${escapeHtml(payload.summary)}</p>${repair}<details><summary>Review ${payload.steps.length} journey steps</summary><ol>${payload.steps.map((step) => `<li><p><strong>${escapeHtml(step.action.kind)}</strong>: ${escapeHtml(step.action.reason)}</p><p>${escapeHtml(step.result)}</p></li>`).join("")}</ol></details><p><a href="/api/runs/${encodeURIComponent(payload.id)}/repair-brief">Download the Codex repair brief</a></p><p>Run ID: <code>${escapeHtml(payload.id)}</code></p>`;
     result.focus();
   } catch (error) {
     status.textContent = `Journey could not run: ${error.message}`;
