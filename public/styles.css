@@ -7,7 +7,7 @@
   --panel: #fffdf7;
   --green: #0b6b58;
   --green-dark: #06483d;
-  --orange: #ec6b35;
+  --orange: #a6401f;
   --yellow: #f8cc5c;
   --muted: #536865;
   --line: #b9c7c2;
@@ -52,6 +52,7 @@ h2 { max-width: 18ch; margin: 0 0 1.5rem; font-size: clamp(2rem, 5vw, 3.5rem); l
 .method-list li { padding: 1.25rem; background: var(--panel); border: 1px solid var(--line); border-radius: .7rem; }
 
 .workbench { margin: 3rem 0; padding: clamp(1.25rem, 4vw, 3rem); color: white; background: var(--ink); border-radius: 1.2rem; }
+.workbench .section-number { color: var(--yellow); }
 .workbench-heading { display: flex; justify-content: space-between; gap: 2rem; align-items: end; margin-bottom: 2rem; }
 .workbench-heading h2 { margin-bottom: 0; }
 .workbench-heading > p { max-width: 46ch; color: #c9d8d4; }

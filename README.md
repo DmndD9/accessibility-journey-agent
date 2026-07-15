@@ -83,4 +83,4 @@ This is a new codebase created during the OpenAI Build Week submission period wi
 
 See [SCOPE.md](./SCOPE.md) for the product boundary, acceptance criteria, and non-goals.
 
-Judges can follow the focused [three-minute proof](./JUDGE_GUIDE.md). The project is available under the [MIT License](./LICENSE).
+Judges can follow the focused [three-minute proof](./JUDGE_GUIDE.md). The [accessibility statement](./ACCESSIBILITY.md) records the current audit boundary. The project is available under the [MIT License](./LICENSE).
