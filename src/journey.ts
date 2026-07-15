@@ -84,8 +84,18 @@ async function saveRun(result: JourneyResult): Promise<void> {
   ]);
 }
 
-export async function runJourney(input: { url: string; goal: string; maxSteps: number }): Promise<JourneyResult> {
-  const startUrl = (await assertSafeUrl(input.url, { enforceAllowlist: true })).toString();
+export async function runJourney(input: {
+  url: string;
+  goal: string;
+  maxSteps: number;
+  trustedPrivateHosts?: string[];
+  reportedStartUrl?: string;
+  reportedOrigin?: string;
+}): Promise<JourneyResult> {
+  const privateHosts = input.trustedPrivateHosts ? new Set(input.trustedPrivateHosts) : undefined;
+  const privateHostOption = privateHosts ? { privateHosts } : {};
+  const browserStartUrl = (await assertSafeUrl(input.url, { enforceAllowlist: true, ...privateHostOption })).toString();
+  const startUrl = input.reportedStartUrl ?? browserStartUrl;
   const goal = input.goal.trim();
   if (goal.length < 5 || goal.length > 500) throw new Error("Goal must be between 5 and 500 characters.");
   const maxSteps = Math.max(1, Math.min(20, Math.floor(input.maxSteps)));
@@ -107,7 +117,7 @@ export async function runJourney(input: { url: string; goal: string; maxSteps: n
         return;
       }
       try {
-        await assertSafeUrl(requestUrl, { enforceAllowlist: route.request().resourceType() === "document" });
+        await assertSafeUrl(requestUrl, { enforceAllowlist: route.request().resourceType() === "document", ...privateHostOption });
         await route.continue();
       } catch {
         await route.abort("blockedbyclient");
@@ -115,12 +125,18 @@ export async function runJourney(input: { url: string; goal: string; maxSteps: n
     });
     const page = await context.newPage();
     page.on("popup", (popup) => void popup.close());
-    await page.goto(startUrl, { waitUntil: "domcontentloaded", timeout: 15000 });
+    await page.goto(browserStartUrl, { waitUntil: "domcontentloaded", timeout: 15000 });
+
+    const reportedPageUrl = (): string => {
+      const current = new URL(page.url());
+      if (!input.reportedOrigin || !privateHosts?.has(current.hostname)) return current.toString();
+      return new URL(`${current.pathname}${current.search}${current.hash}`, input.reportedOrigin).toString();
+    };
 
     const seen = new Map<string, number>();
     for (let index = 1; index <= maxSteps; index += 1) {
       const observation = await page.ariaSnapshot();
-      const signature = `${page.url()}\n${observation}`;
+      const signature = `${reportedPageUrl()}\n${observation}`;
       const visits = (seen.get(signature) ?? 0) + 1;
       seen.set(signature, visits);
       if (visits > 2) {
@@ -136,7 +152,7 @@ export async function runJourney(input: { url: string; goal: string; maxSteps: n
       } catch (error) {
         result = `Action failed: ${error instanceof Error ? error.message : String(error)}`;
       }
-      steps.push({ index, observation, action, result, url: page.url() });
+      steps.push({ index, observation, action, result, url: reportedPageUrl() });
 
       if (action.kind === "success") {
         status = "success";

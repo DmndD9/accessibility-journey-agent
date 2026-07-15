@@ -35,6 +35,8 @@ jobs:
           trap 'docker logs aria-journey-ci; docker rm --force aria-journey-ci' EXIT
           for attempt in {1..30}; do
             if curl --fail --silent http://localhost:3000/api/health; then
+              docker exec aria-journey-ci node --input-type=module --eval \
+                "const response = await fetch('http://127.0.0.1:3000/demo/fixed.html'); if (!response.ok) process.exit(1); const body = await response.text(); if (!body.includes('Quiet room reservation')) process.exit(1)"
               exit 0
             fi
             sleep 1

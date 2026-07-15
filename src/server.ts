@@ -2,7 +2,7 @@ import express from "express";
 import path from "node:path";
 import { loadEnvFile } from "node:process";
 import { fileURLToPath } from "node:url";
-import { assertDemoTarget, SlidingWindowRunLimiter } from "./deployment-policy.js";
+import { assertDemoTarget, internalDemoTarget, SlidingWindowRunLimiter } from "./deployment-policy.js";
 import { runJourney } from "./journey.js";
 
 try {
@@ -56,7 +56,18 @@ app.post("/api/journeys", async (request, response) => {
     return;
   }
   try {
-    if (demoOnly) assertDemoTarget(url, demoHost);
+    let journeyUrl = url;
+    let hostedJourney: { trustedPrivateHosts?: string[]; reportedStartUrl?: string; reportedOrigin?: string } = {};
+    if (demoOnly) {
+      assertDemoTarget(url, demoHost);
+      const publicTarget = new URL(url);
+      journeyUrl = internalDemoTarget(url, port);
+      hostedJourney = {
+        trustedPrivateHosts: ["127.0.0.1"],
+        reportedStartUrl: publicTarget.toString(),
+        reportedOrigin: publicTarget.origin
+      };
+    }
     const quota = runLimiter.consume(request.ip || "unknown");
     if (!quota.allowed) {
       response.set("Retry-After", String(quota.retryAfterSeconds));
@@ -64,7 +75,7 @@ app.post("/api/journeys", async (request, response) => {
       return;
     }
     journeyRunning = true;
-    response.json(await runJourney({ url, goal, maxSteps }));
+    response.json(await runJourney({ url: journeyUrl, goal, maxSteps, ...hostedJourney }));
   } catch (error) {
     response.status(400).json({ error: error instanceof Error ? error.message : String(error) });
   } finally {

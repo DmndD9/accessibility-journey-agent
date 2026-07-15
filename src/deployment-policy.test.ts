@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assertDemoTarget, SlidingWindowRunLimiter } from "./deployment-policy.js";
+import { assertDemoTarget, internalDemoTarget, SlidingWindowRunLimiter } from "./deployment-policy.js";
 
 test("allows only the configured public proof fixtures", () => {
   assert.doesNotThrow(() => assertDemoTarget("https://aria-journey.onrender.com/demo/broken.html", "aria-journey.onrender.com"));
@@ -8,6 +8,13 @@ test("allows only the configured public proof fixtures", () => {
   assert.throws(() => assertDemoTarget("https://example.com/demo/broken.html", "aria-journey.onrender.com"), /restricted/);
   assert.throws(() => assertDemoTarget("https://aria-journey.onrender.com/", "aria-journey.onrender.com"), /restricted/);
   assert.throws(() => assertDemoTarget("https://aria-journey.onrender.com/demo/broken.html?next=elsewhere", "aria-journey.onrender.com"), /restricted/);
+});
+
+test("maps an approved hosted fixture to container-local loopback", () => {
+  assert.equal(
+    internalDemoTarget("https://aria-journey.onrender.com/demo/fixed.html", 3000),
+    "http://127.0.0.1:3000/demo/fixed.html"
+  );
 });
 
 test("limits each client and releases the quota after the window", () => {

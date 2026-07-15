@@ -15,6 +15,11 @@ export function assertDemoTarget(rawUrl: string, configuredHost: string | undefi
   }
 }
 
+export function internalDemoTarget(rawUrl: string, port: number): string {
+  const target = new URL(rawUrl);
+  return new URL(`${target.pathname}${target.search}${target.hash}`, `http://127.0.0.1:${port}`).toString();
+}
+
 export class SlidingWindowRunLimiter {
   private readonly globalRuns: number[] = [];
   private readonly clientRuns = new Map<string, number[]>();
