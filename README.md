@@ -1,0 +1,67 @@
+# Accessibility Journey Agent
+
+A blindfolded task runner for web accessibility. Give it a URL and a goal; it attempts the journey using only the page's ARIA snapshot and role/name-based keyboard-style actions. The result is a reproducible trace and a repair brief for Codex.
+
+This is an early-warning developer tool. It does not certify WCAG compliance, emulate the subjective experience of blindness, or replace blind usability testers and accessibility professionals.
+
+## Why it is different
+
+Conventional accessibility scanners find rule violations. This project asks a behavioral question: can an agent that receives only the accessibility representation complete an important user task?
+
+The agent never receives screenshots, CSS layout, visual coordinates, or computer-vision output.
+
+## Requirements
+
+- Node.js 22 or newer
+- An OpenAI API key with access to GPT-5.6
+- Chromium, Chrome, or Edge
+
+## Run locally
+
+```powershell
+pnpm install
+Copy-Item .env.example .env
+# Add OPENAI_API_KEY to .env, or set it in your shell.
+pnpm run setup-browser
+pnpm start
+```
+
+Open <http://localhost:3000>. The form is preloaded with the included intentionally broken demo journey.
+
+You can instead set `OPENAI_API_KEY` in the shell that launches the app:
+
+```powershell
+$env:OPENAI_API_KEY='your-project-key'
+pnpm start
+```
+
+Never put an API key in browser code or commit it to Git.
+
+## Included proof fixture
+
+- `/demo/broken.html` exposes “Continue” as generic text with a mouse-only click handler.
+- `/demo/fixed.html` exposes the same action as a named native button.
+- `/demo/confirmation.html` provides direct completion evidence.
+
+The visual presentation is intentionally similar. The meaningful difference appears in the accessibility tree.
+
+## Output
+
+Each run writes two ignored local artifacts under `runs/<run-id>/`:
+
+- `result.json` — complete machine-readable observations, actions, and outcomes.
+- `repair-brief.md` — concise evidence and repair direction for Codex.
+
+## Commands
+
+```powershell
+pnpm run typecheck
+pnpm test
+pnpm run check
+```
+
+## OpenAI Build Week provenance
+
+This is a new codebase created during the OpenAI Build Week submission period with Codex and GPT-5.6. No source code from QuietCompanion or any prior project was reused. Earlier accessibility work informed the problem selection only.
+
+See [SCOPE.md](./SCOPE.md) for the product boundary, acceptance criteria, and non-goals.

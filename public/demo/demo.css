@@ -1,0 +1,5 @@
+body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 0; background: #eef4f8; color: #17212b; }
+main { width: min(34rem, calc(100% - 2rem)); margin: 4rem auto; padding: 2rem; background: white; border-radius: 1rem; }
+label, select { display: block; margin-block: .75rem; }
+select, button, .fake-button { font: inherit; padding: .75rem 1rem; }
+button, .fake-button { margin-top: 1rem; color: white; background: #315c91; border-radius: .4rem; border: 0; width: fit-content; }

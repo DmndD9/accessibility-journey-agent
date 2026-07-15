@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accessibility Journey Agent</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to journey setup</a>
+    <header>
+      <p class="eyebrow">ARIA-only task testing</p>
+      <h1>Accessibility Journey Agent</h1>
+      <p class="lede">Ask a blindfolded agent to complete a web task using only the accessibility tree.</p>
+    </header>
+    <main id="main">
+      <section aria-labelledby="setup-heading">
+        <h2 id="setup-heading">Set up a journey</h2>
+        <form id="journey-form">
+          <label for="url">Page URL</label>
+          <input id="url" name="url" type="url" required>
+          <p id="url-hint" class="hint">Use the included broken demo or another HTTP page you control.</p>
+
+          <label for="goal">Task goal</label>
+          <textarea id="goal" name="goal" rows="3" required minlength="5" maxlength="500">Reserve the quiet room for 2:00 PM and reach the confirmation.</textarea>
+
+          <label for="max-steps">Maximum steps</label>
+          <input id="max-steps" name="maxSteps" type="number" min="1" max="20" value="10">
+
+          <button type="submit">Run accessibility journey</button>
+        </form>
+      </section>
+
+      <section aria-labelledby="result-heading">
+        <h2 id="result-heading">Journey result</h2>
+        <p id="status" role="status" aria-live="polite">No journey has run yet.</p>
+        <div id="result" tabindex="-1"></div>
+      </section>
+    </main>
+    <footer>
+      <p>This tool provides reproducible early-warning evidence. It does not certify accessibility or replace blind user testing.</p>
+    </footer>
+  </body>
+</html>
