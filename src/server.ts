@@ -55,5 +55,5 @@ app.post("/api/journeys", async (request, response) => {
 });
 
 app.listen(port, () => {
-  console.log(`Accessibility Journey Agent running at http://localhost:${port}`);
+  console.log(`ARIA Journey running at http://localhost:${port}`);
 });

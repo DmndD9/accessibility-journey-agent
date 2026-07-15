@@ -1,4 +1,4 @@
-# Accessibility Journey Agent — Build Scope
+# ARIA Journey — Build Scope
 
 ## Product sentence
 
@@ -21,18 +21,18 @@ The journey agent is blindfolded:
 
 ## Primary user
 
-An independent web developer or small product team that wants to answer: “Can a screen-reader-dependent user complete this important journey?”
+An independent web developer or small product team that wants to answer: “Can this important task be completed through the page's accessibility representation?”
 
 ## MVP journey
 
 1. The developer enters a URL and a plain-language goal.
 2. The app opens the page in an isolated Playwright browser session.
 3. GPT-5.6 receives the goal, current ARIA snapshot, prior actions, and remaining step budget.
-4. GPT-5.6 chooses one allowed action: follow a named link, activate a named button, fill a named field, select an option, press a key, go back, declare success, or declare a barrier.
+4. GPT-5.6 chooses one allowed action: activate a named control, fill a named field, select an option, press a key, declare success, or declare a barrier.
 5. The runner executes the action, captures the next ARIA snapshot, and appends the result to the trace.
 6. The run stops on success, a declared barrier, an execution error, a loop, or the step limit.
 7. The app presents the outcome, evidence, likely user impact, and a concrete repair brief suitable for Codex.
-8. After the developer changes the site, the same saved journey can be rerun to verify the repair.
+8. After the developer changes the site, the same journey can be rerun to verify the repair.
 
 ## Required product surfaces
 
@@ -41,7 +41,7 @@ An independent web developer or small product team that wants to answer: “Can 
 - Structured journey transcript with observations, actions, and outcomes.
 - Barrier report with exact evidence from the accessible tree.
 - Exportable Markdown repair brief.
-- Saved local journey definition for repeatable before/after verification.
+- Repeatable before/after verification with the same goal.
 - Included broken demo site with one realistic journey that fails before repair and passes afterward.
 
 ## Technical boundary
@@ -71,13 +71,13 @@ An independent web developer or small product team that wants to answer: “Can 
 - The agent can complete a valid accessible journey using role/name-based actions.
 - The agent can stop and explain a genuine task-blocking barrier without inventing evidence.
 - Every conclusion links back to a specific observation or failed action in the trace.
-- A saved failed journey passes after the included demo site's barrier is repaired.
+- A failed journey passes after the included demo site's barrier is repaired.
 - The interface itself is keyboard usable, semantically structured, and screen-reader friendly.
 - Setup from a clean clone is documented and takes no external service beyond OpenAI.
 
 ## Demo story
 
-Run a goal against the intentionally broken demo site. The agent advances using only its accessibility representation, reaches a control that cannot be understood or operated through that representation, and stops with evidence. Open the exported repair brief in Codex, apply the focused source change, rerun the identical saved journey, and show it complete successfully.
+Run a goal against the intentionally broken demo site. The agent advances using only its accessibility representation, reaches a control that cannot be understood or operated through that representation, and stops with evidence. Open the exported repair brief in Codex, apply the focused source change, rerun the identical goal against the repaired fixture, and show it complete successfully.
 
 ## Hackathon fit
 
@@ -88,7 +88,6 @@ Run a goal against the intentionally broken demo site. The agent advances using 
 
 ## Decisions deliberately deferred
 
-- Product name and visual identity.
 - Public hosting versus a local-only judging package.
 - Optional integration with axe-core after the task runner works.
 - Repo-connected automatic patching after the repair-brief workflow is proven.

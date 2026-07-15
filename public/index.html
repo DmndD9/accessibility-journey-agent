@@ -3,43 +3,105 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Accessibility Journey Agent</title>
+    <meta name="description" content="ARIA Journey tests whether an AI agent can complete a web task using only the accessibility tree.">
+    <title>ARIA Journey — Task-level accessibility testing</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to journey setup</a>
-    <header>
-      <p class="eyebrow">ARIA-only task testing</p>
-      <h1>Accessibility Journey Agent</h1>
-      <p class="lede">Ask a blindfolded agent to complete a web task using only the accessibility tree.</p>
+    <a class="skip-link" href="#workbench">Skip to the journey workbench</a>
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="ARIA Journey home">
+        <span aria-hidden="true">AJ</span>
+        <strong>ARIA Journey</strong>
+      </a>
+      <p class="build-note">OpenAI Build Week 2026</p>
     </header>
-    <main id="main">
-      <section aria-labelledby="setup-heading">
-        <h2 id="setup-heading">Set up a journey</h2>
-        <form id="journey-form">
-          <label for="url">Page URL</label>
-          <input id="url" name="url" type="url" required>
-          <p id="url-hint" class="hint">Use the included broken demo or another HTTP page you control.</p>
 
-          <label for="goal">Task goal</label>
-          <textarea id="goal" name="goal" rows="3" required minlength="5" maxlength="500">Reserve the quiet room for 2:00 PM and reach the confirmation.</textarea>
-
-          <label for="max-steps">Maximum steps</label>
-          <input id="max-steps" name="maxSteps" type="number" min="1" max="20" value="10">
-
-          <button type="submit">Run accessibility journey</button>
-        </form>
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <p class="eyebrow">Task-level accessibility testing</p>
+          <h1 id="hero-title">Can the task be completed <em>without pixels?</em></h1>
+          <p class="lede">Give an AI agent a URL and a real goal. It receives only the page’s accessibility tree, acts through named controls, and stops with evidence when the journey breaks.</p>
+          <a class="primary-link" href="#workbench">Test a journey</a>
+        </div>
+        <dl class="principles" aria-label="Core product constraints">
+          <div><dt>Zero</dt><dd>screenshots or visual coordinates</dd></div>
+          <div><dt>Exact</dt><dd>ARIA observations and action traces</dd></div>
+          <div><dt>Same</dt><dd>journey rerun after the repair</dd></div>
+        </dl>
       </section>
 
-      <section aria-labelledby="result-heading">
-        <h2 id="result-heading">Journey result</h2>
-        <p id="status" role="status" aria-live="polite">No journey has run yet.</p>
-        <div id="result" tabindex="-1"></div>
+      <section class="method" aria-labelledby="method-title">
+        <p class="section-number" aria-hidden="true">01</p>
+        <div>
+          <h2 id="method-title">A behavioral test, not another score</h2>
+          <ol class="method-list">
+            <li><strong>Observe.</strong> Playwright exposes the current accessibility tree.</li>
+            <li><strong>Act.</strong> GPT-5.6 chooses one bounded role-and-name action.</li>
+            <li><strong>Prove.</strong> The trace records success or a grounded barrier.</li>
+            <li><strong>Repair.</strong> Codex gets a focused brief, then the same journey runs again.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="workbench" class="workbench" aria-labelledby="workbench-title">
+        <div class="workbench-heading">
+          <div>
+            <p class="section-number" aria-hidden="true">02</p>
+            <h2 id="workbench-title">Journey workbench</h2>
+          </div>
+          <p>Start with the included proof fixture. Both pages look similar; only one exposes an operable Continue button.</p>
+        </div>
+
+        <div class="workbench-grid">
+          <form id="journey-form">
+            <fieldset class="presets">
+              <legend>Load a proof fixture</legend>
+              <button class="preset-button" type="button" data-fixture="broken">Broken accessibility tree</button>
+              <button class="preset-button" type="button" data-fixture="fixed">Repaired accessibility tree</button>
+            </fieldset>
+
+            <label for="url">Page URL</label>
+            <input id="url" name="url" type="url" aria-describedby="url-hint" required>
+            <p id="url-hint" class="hint">Use an HTTP or HTTPS page you are authorized to test.</p>
+
+            <label for="goal">Task goal</label>
+            <textarea id="goal" name="goal" rows="3" required minlength="5" maxlength="500">Reserve the quiet room for 2:00 PM and reach the confirmation.</textarea>
+
+            <label for="max-steps">Maximum agent steps</label>
+            <input id="max-steps" name="maxSteps" type="number" min="1" max="20" value="8">
+
+            <button class="run-button" type="submit"><span aria-hidden="true">→</span> Run the journey</button>
+            <p class="privacy-note">The target is opened in an isolated browser session. Screenshots are never sent to the model.</p>
+          </form>
+
+          <section class="result-panel" aria-labelledby="result-heading">
+            <div class="result-heading-row">
+              <h3 id="result-heading">Journey result</h3>
+              <span class="result-model">GPT-5.6</span>
+            </div>
+            <p id="status" class="status-message" role="status" aria-live="polite">Ready for a journey.</p>
+            <div id="result" tabindex="-1">
+              <div class="empty-state" aria-hidden="true">The grounded action trace will appear here.</div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="boundary" aria-labelledby="boundary-title">
+        <p class="section-number" aria-hidden="true">03</p>
+        <div>
+          <h2 id="boundary-title">What this result means</h2>
+          <p>ARIA Journey is an early-warning developer tool. It finds reproducible task barriers before human testing; it does not certify accessibility, emulate the subjective experience of blindness, or replace blind users and accessibility professionals.</p>
+        </div>
       </section>
     </main>
+
     <footer>
-      <p>This tool provides reproducible early-warning evidence. It does not certify accessibility or replace blind user testing.</p>
+      <strong>ARIA Journey</strong>
+      <p>Built from scratch with Codex and GPT-5.6 during OpenAI Build Week.</p>
     </footer>
   </body>
 </html>
