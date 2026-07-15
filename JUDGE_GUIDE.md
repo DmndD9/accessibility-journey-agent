@@ -26,6 +26,8 @@ pnpm start
 
 Requirements: Node.js 22+, pnpm, an OpenAI project key with GPT-5.6 access, and Chromium, Chrome, or Edge.
 
+The hosted judge build is restricted to the two included proof fixtures and rate-limited to protect the project’s API credits. A local clone retains the full authorized-URL workflow.
+
 ## What the model receives
 
 - the developer’s plain-language goal

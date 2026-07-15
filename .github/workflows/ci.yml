@@ -1,0 +1,41 @@
+name: Release checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable pinned pnpm
+        run: corepack enable && corepack prepare pnpm@11.7.0 --activate
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck and test
+        run: pnpm run check
+      - name: Build deployment image
+        run: docker build --tag aria-journey:ci .
+      - name: Smoke-test deployment image
+        run: |
+          docker run --detach --name aria-journey-ci --publish 3000:3000 \
+            --env DEMO_ONLY=true \
+            --env PUBLIC_DEMO_HOST=localhost:3000 \
+            aria-journey:ci
+          trap 'docker logs aria-journey-ci; docker rm --force aria-journey-ci' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://localhost:3000/api/health; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1

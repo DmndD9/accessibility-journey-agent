@@ -2,6 +2,7 @@
   "name": "aria-journey",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@11.7.0",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",

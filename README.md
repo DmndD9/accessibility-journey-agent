@@ -77,6 +77,19 @@ pnpm test
 pnpm run check
 ```
 
+## Deploy the protected judge demo on Render
+
+The repository includes a pinned Playwright `Dockerfile` and a Render Blueprint. Hosted mode is deliberately narrower than local mode:
+
+- only the included broken and repaired proof fixtures can start a journey
+- each visitor is limited to 12 journeys per hour
+- the service is limited to 60 journeys per hour across all visitors
+- the OpenAI key is provided only through Render's secret prompt
+
+In Render, create a new Blueprint from this repository and provide `OPENAI_API_KEY` when prompted. Render supplies its external hostname automatically; ARIA Journey uses that value to ensure a hosted run targets its own proof fixture. The local clone remains capable of testing other authorized HTTP or HTTPS targets.
+
+The free Render plan is selected in `render.yaml`. Upgrade the instance in Render if cold-start time or browser memory becomes a problem during judging.
+
 ## OpenAI Build Week provenance
 
 This is a new codebase created during the OpenAI Build Week submission period with Codex and GPT-5.6. No source code from QuietCompanion or any prior project was reused. Earlier accessibility work informed the problem selection only.
