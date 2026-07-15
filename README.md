@@ -52,6 +52,17 @@ Each run writes two ignored local artifacts under `runs/<run-id>/`:
 - `result.json` — complete machine-readable observations, actions, and outcomes.
 - `repair-brief.md` — concise evidence and repair direction for Codex.
 
+## Runner security boundary
+
+- Only HTTP and HTTPS targets are accepted.
+- URLs with embedded credentials are rejected.
+- Private, loopback, link-local, documentation, multicast, and other reserved IP ranges are blocked after DNS resolution.
+- Localhost is trusted only outside production so the included local demo can run.
+- Set `ALLOWED_TARGET_HOSTS` to a comma-separated list when a deployment should restrict top-level journeys to known hosts.
+- Service workers, downloads, popups, unsafe redirects, and concurrent journeys are blocked.
+
+These controls reduce risk but do not turn the prototype into a production multi-tenant browser service. Keep public deployments access-controlled and narrowly allowlisted.
+
 ## Commands
 
 ```powershell

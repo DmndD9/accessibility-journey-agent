@@ -4,6 +4,7 @@ import path from "node:path";
 import { chromium, type Browser, type Page } from "playwright";
 import { chooseAction } from "./model.js";
 import type { JourneyAction, JourneyResult, JourneyStep } from "./types.js";
+import { assertSafeUrl } from "./url-policy.js";
 
 async function launchBrowser(): Promise<Browser> {
   const configured = process.env.PLAYWRIGHT_CHANNEL;
@@ -20,14 +21,6 @@ async function launchBrowser(): Promise<Browser> {
     }
     throw new Error(`No compatible browser is available. Run “npm run setup-browser” once. ${primaryError instanceof Error ? primaryError.message.split("\n")[0] : ""}`.trim());
   }
-}
-
-function validateUrl(raw: string): string {
-  const url = new URL(raw);
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new Error("Only http and https URLs are supported.");
-  }
-  return url.toString();
 }
 
 async function perform(page: Page, action: JourneyAction): Promise<string> {
@@ -72,7 +65,11 @@ function markdownFor(result: JourneyResult): string {
     lines.push(`### Step ${step.index}`, "", `- **Action:** \`${step.action.kind}\` — ${step.action.reason}`, `- **Result:** ${step.result}`, `- **URL:** ${step.url}`, "");
   }
   if (last?.action.kind === "barrier") {
-    lines.push("## Repair direction", "", last.action.suggestedFix, "", "## Barrier evidence", "", last.action.evidence, "");
+    lines.push(
+      "## Repair direction", "", last.action.suggestedFix, "",
+      "## Barrier evidence", "", last.action.evidence, "",
+      "## Accessibility-tree observation", "", "```yaml", last.observation.slice(0, 12000), "```", ""
+    );
   }
   lines.push("## Guardrail", "", "Treat this as reproducible early-warning evidence, not accessibility certification. Verify the repair with blind users and accessibility professionals.", "");
   return lines.join("\n");
@@ -88,7 +85,7 @@ async function saveRun(result: JourneyResult): Promise<void> {
 }
 
 export async function runJourney(input: { url: string; goal: string; maxSteps: number }): Promise<JourneyResult> {
-  const startUrl = validateUrl(input.url);
+  const startUrl = (await assertSafeUrl(input.url, { enforceAllowlist: true })).toString();
   const goal = input.goal.trim();
   if (goal.length < 5 || goal.length > 500) throw new Error("Goal must be between 5 and 500 characters.");
   const maxSteps = Math.max(1, Math.min(20, Math.floor(input.maxSteps)));
@@ -102,8 +99,22 @@ export async function runJourney(input: { url: string; goal: string; maxSteps: n
 
   try {
     browser = await launchBrowser();
-    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const context = await browser.newContext({ reducedMotion: "reduce", acceptDownloads: false, serviceWorkers: "block" });
+    await context.route("**/*", async (route) => {
+      const requestUrl = route.request().url();
+      if (/^(about:|blob:|data:)/.test(requestUrl)) {
+        await route.continue();
+        return;
+      }
+      try {
+        await assertSafeUrl(requestUrl, { enforceAllowlist: route.request().resourceType() === "document" });
+        await route.continue();
+      } catch {
+        await route.abort("blockedbyclient");
+      }
+    });
     const page = await context.newPage();
+    page.on("popup", (popup) => void popup.close());
     await page.goto(startUrl, { waitUntil: "domcontentloaded", timeout: 15000 });
 
     const seen = new Map<string, number>();
