@@ -1,6 +1,10 @@
-# Accessibility Journey Agent
+# ARIA Journey
 
-A blindfolded task runner for web accessibility. Give it a URL and a goal; it attempts the journey using only the page's ARIA snapshot and role/name-based keyboard-style actions. The result is a reproducible trace and a repair brief for Codex.
+**Can the task be completed without pixels?**
+
+ARIA Journey is a task-level accessibility testing agent. Give it a URL and a real goal; it attempts the journey using only the page's ARIA snapshot and role/name-based keyboard-style actions. The result is a reproducible trace and a repair brief for Codex.
+
+![ARIA Journey workbench](./docs/screenshots/aria-journey-home.png)
 
 This is an early-warning developer tool. It does not certify WCAG compliance, emulate the subjective experience of blindness, or replace blind usability testers and accessibility professionals.
 
@@ -9,6 +13,8 @@ This is an early-warning developer tool. It does not certify WCAG compliance, em
 Conventional accessibility scanners find rule violations. This project asks a behavioral question: can an agent that receives only the accessibility representation complete an important user task?
 
 The agent never receives screenshots, CSS layout, visual coordinates, or computer-vision output.
+
+The included proof fixture makes that difference visible: the broken and repaired pages look similar, but only the repaired page exposes Continue as a named, operable button. GPT-5.6 stops with a grounded barrier on the first and completes the identical journey on the second.
 
 ## Requirements
 
@@ -76,3 +82,5 @@ pnpm run check
 This is a new codebase created during the OpenAI Build Week submission period with Codex and GPT-5.6. No source code from QuietCompanion or any prior project was reused. Earlier accessibility work informed the problem selection only.
 
 See [SCOPE.md](./SCOPE.md) for the product boundary, acceptance criteria, and non-goals.
+
+Judges can follow the focused [three-minute proof](./JUDGE_GUIDE.md). The [accessibility statement](./ACCESSIBILITY.md) records the current audit boundary. The project is available under the [MIT License](./LICENSE).
