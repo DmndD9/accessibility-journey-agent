@@ -15,4 +15,4 @@ ENV NODE_ENV=production
 EXPOSE 3000
 USER pwuser
 
-CMD ["pnpm", "start"]
+CMD ["./node_modules/.bin/tsx", "src/server.ts"]
