@@ -140,8 +140,30 @@ export async function runJourney(input: {
       const visits = (seen.get(signature) ?? 0) + 1;
       seen.set(signature, visits);
       if (visits > 2) {
-        status = "barrier";
-        summary = "The agent returned to the same accessible state repeatedly and stopped to avoid a loop.";
+        const fallbackConclusion = {
+          kind: "barrier" as const,
+          barrier: "The journey could not advance from the current accessible state.",
+          evidence: `The same page URL and semantic snapshot were observed ${visits} times after repeated actions.`,
+          suggestedFix: "Inspect the last attempted control and expose the next required action with an appropriate native element, role, and accessible name.",
+          reason: "The safety boundary stopped the repeated state and converted it into a grounded barrier."
+        };
+        let conclusion: JourneyAction = fallbackConclusion;
+        try {
+          const proposedConclusion = await chooseAction({
+            goal,
+            observation,
+            history: steps,
+            remainingSteps: 0,
+            model,
+            forceConclusion: true
+          });
+          if (proposedConclusion.kind === "success" || proposedConclusion.kind === "barrier") conclusion = proposedConclusion;
+        } catch {
+          // Preserve the detected barrier even if the explanatory model call is unavailable.
+        }
+        steps.push({ index, observation, action: conclusion, result: "Journey concluded after the accessible state repeated.", url: reportedPageUrl() });
+        status = conclusion.kind;
+        summary = conclusion.kind === "success" ? conclusion.evidence : `${conclusion.barrier} ${conclusion.evidence}`;
         break;
       }
 
