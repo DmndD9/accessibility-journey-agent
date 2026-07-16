@@ -71,6 +71,7 @@ export async function chooseAction(input: {
   history: JourneyStep[];
   remainingSteps: number;
   model: string;
+  forceConclusion?: boolean;
 }): Promise<JourneyAction> {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error("OPENAI_API_KEY is not configured.");
@@ -81,7 +82,10 @@ export async function chooseAction(input: {
     result: step.result,
     url: step.url
   }));
-  const instructions = `You are a bounded accessibility journey agent. You are blindfolded: the ARIA snapshot below is your entire perception of the page. Never infer visual content, coordinates, or controls that are absent from it. Work toward the stated goal using one allowed action at a time. Use exact accessible roles and names from the snapshot. Declare success only when the snapshot contains direct evidence that the goal is complete. Declare a barrier only when the task cannot progress through the available accessible controls or a repeated action has failed. Do not claim WCAG certification or simulate a person's feelings. Return exactly one JSON object matching the provided schema. Every field is required by the schema; use null for fields that do not apply to the chosen action.`;
+  const conclusionRule = input.forceConclusion
+    ? "The accessible state has now repeated. Return success only if this snapshot directly proves the goal is complete; otherwise return a barrier that names the missing or unusable control, quotes exact evidence from the snapshot, and suggests a concrete semantic repair. Do not choose another interactive action."
+    : "Do not repeat an action that already succeeded without changing the accessible state. Declare a barrier when no available accessible control can advance the task.";
+  const instructions = `You are a bounded accessibility journey agent. You are blindfolded: the ARIA snapshot below is your entire perception of the page. Never infer visual content, coordinates, or controls that are absent from it. Work toward the stated goal using one allowed action at a time. Use exact accessible roles and names from the snapshot. Declare success only when the snapshot contains direct evidence that the goal is complete. ${conclusionRule} Do not claim WCAG certification or simulate a person's feelings. Return exactly one JSON object matching the provided schema. Every field is required by the schema; use null for fields that do not apply to the chosen action.`;
 
   const response = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",

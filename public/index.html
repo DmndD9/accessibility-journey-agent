@@ -53,20 +53,34 @@
             <p class="section-number" aria-hidden="true">02</p>
             <h2 id="workbench-title">Journey workbench</h2>
           </div>
-          <p>Start with the included proof fixture. Both pages look similar; only one exposes an operable Continue button.</p>
+          <p>Open the included page yourself, then watch the agent attempt the same task without pixels.</p>
         </div>
 
         <div class="workbench-grid">
           <form id="journey-form">
+            <section class="demo-target" id="demo-target" aria-labelledby="demo-target-heading" hidden>
+              <p class="demo-label">Included public proof</p>
+              <h3 id="demo-target-heading">A mouse-only Continue control</h3>
+              <p>The two pages look alike. On the broken page, Continue can be clicked with a mouse but is not exposed as an operable button.</p>
+              <p class="try-note"><strong>Try it:</strong> open the broken page, choose 2:00 PM, and then try reaching Continue with the Tab key.</p>
+              <div class="target-links">
+                <a id="open-broken" href="/demo/broken.html" target="_blank" rel="noopener">Open the broken page <span aria-hidden="true">↗</span></a>
+                <a id="open-fixed" href="/demo/fixed.html" target="_blank" rel="noopener">Open the repaired page <span aria-hidden="true">↗</span></a>
+              </div>
+              <p class="hint">This hosted demo is restricted to these proof pages to protect API credits. Clone the repository to test another authorized URL.</p>
+            </section>
+
             <fieldset class="presets">
-              <legend>Load a proof fixture</legend>
-              <button class="preset-button" type="button" data-fixture="broken">Broken accessibility tree</button>
-              <button class="preset-button" type="button" data-fixture="fixed">Repaired accessibility tree</button>
+              <legend>Choose what the agent tests</legend>
+              <button class="preset-button" type="button" data-fixture="broken" aria-pressed="true">Broken: mouse-only Continue</button>
+              <button class="preset-button" type="button" data-fixture="fixed" aria-pressed="false">Repaired: real button</button>
             </fieldset>
 
-            <label for="url">Page URL</label>
-            <input id="url" name="url" type="url" aria-describedby="url-hint" required>
-            <p id="url-hint" class="hint">Use an HTTP or HTTPS page you are authorized to test.</p>
+            <div id="url-controls">
+              <label for="url">Page URL</label>
+              <input id="url" name="url" type="url" aria-describedby="url-hint" required>
+              <p id="url-hint" class="hint">Use an HTTP or HTTPS page you are authorized to test.</p>
+            </div>
 
             <label for="goal">Task goal</label>
             <textarea id="goal" name="goal" rows="3" required minlength="5" maxlength="500">Reserve the quiet room for 2:00 PM and reach the confirmation.</textarea>

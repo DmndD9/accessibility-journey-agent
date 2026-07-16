@@ -6,6 +6,8 @@ const submitButton = form.querySelector(".run-button");
 const goalInput = document.querySelector("#goal");
 const maxStepsInput = document.querySelector("#max-steps");
 const urlHint = document.querySelector("#url-hint");
+const urlControls = document.querySelector("#url-controls");
+const demoTarget = document.querySelector("#demo-target");
 
 const fixtureUrl = (name) => `${window.location.origin}/demo/${name}.html`;
 urlInput.value = fixtureUrl("broken");
@@ -14,8 +16,8 @@ fetch("/api/config")
   .then((response) => response.json())
   .then((config) => {
     if (!config.demoOnly) return;
-    urlInput.readOnly = true;
-    urlHint.textContent = "The public judge demo is restricted to the included proof fixtures to protect API credits. Clone the repository to test another authorized URL.";
+    urlControls.hidden = true;
+    demoTarget.hidden = false;
   })
   .catch(() => {
     // The journey endpoint remains the source of truth if runtime configuration is unavailable.
@@ -50,7 +52,8 @@ function renderResult(payload) {
   const finalAction = payload.steps.at(-1)?.action;
   const duration = Math.max(0, new Date(payload.finishedAt) - new Date(payload.startedAt));
   const repair = finalAction?.kind === "barrier" ? `<div class="repair-card"><h4>Suggested repair</h4><p>${escapeHtml(finalAction.suggestedFix)}</p><h4>Grounded evidence</h4><p>${escapeHtml(finalAction.evidence)}</p></div>` : "";
-  const retry = payload.status === "barrier" && payload.startUrl.includes("/demo/broken.html") ? `<button class="secondary-button" type="button" id="try-repair">Load the repaired fixture</button>` : "";
+  const retry = payload.status === "barrier" && payload.startUrl.includes("/demo/broken.html") ? `<button class="secondary-button" type="button" id="try-repair">Load the repaired journey</button>` : "";
+  const inspect = `<a class="secondary-link" href="${escapeHtml(payload.startUrl)}" target="_blank" rel="noopener">Open tested page <span aria-hidden="true">↗</span></a>`;
   result.innerHTML = `<div class="outcome outcome-${escapeHtml(payload.status)}">
       <p class="outcome-label">Outcome</p>
       <h4>${escapeHtml(payload.status.replace("_", " "))}</h4>
@@ -59,19 +62,27 @@ function renderResult(payload) {
     </div>
     ${repair}
     <div class="trace"><h4>Grounded action trace</h4><ol>${payload.steps.map(renderStep).join("")}</ol></div>
-    <div class="result-actions"><a class="download-link" href="/api/runs/${encodeURIComponent(payload.id)}/repair-brief">Download Codex repair brief</a>${retry}</div>
+    <div class="result-actions"><a class="download-link" href="/api/runs/${encodeURIComponent(payload.id)}/repair-brief">Download Codex repair brief</a>${inspect}${retry}</div>
     <p class="run-id">Run ID: <code>${escapeHtml(payload.id)}</code></p>`;
   document.querySelector("#try-repair")?.addEventListener("click", () => {
-    urlInput.value = fixtureUrl("fixed");
-    urlInput.focus();
+    selectFixture("fixed");
+    status.textContent = "Repaired journey loaded. Run it to verify the same task succeeds.";
+    submitButton.focus();
+  });
+}
+
+function selectFixture(name) {
+  urlInput.value = fixtureUrl(name);
+  document.querySelectorAll("[data-fixture]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.fixture === name));
   });
 }
 
 document.querySelectorAll("[data-fixture]").forEach((button) => {
   button.addEventListener("click", () => {
-    urlInput.value = fixtureUrl(button.dataset.fixture);
+    selectFixture(button.dataset.fixture);
     status.textContent = `${button.textContent} loaded.`;
-    urlInput.focus();
+    submitButton.focus();
   });
 });
 

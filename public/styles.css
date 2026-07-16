@@ -15,6 +15,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body { margin: 0; color: var(--ink); background: var(--paper); }
 a { color: var(--green-dark); }
@@ -61,14 +62,23 @@ form, .result-panel { padding: clamp(1rem, 3vw, 2rem); color: var(--ink); backgr
 form { display: grid; gap: .65rem; align-content: start; }
 label, legend { font-weight: 850; }
 label { margin-top: .35rem; }
+#url-controls { display: grid; gap: .65rem; }
 input, textarea { width: 100%; padding: .8rem; color: var(--ink); background: white; border: 2px solid var(--line); border-radius: .4rem; }
 input:focus, textarea:focus { border-color: var(--green); }
 .hint, .privacy-note { margin: -.25rem 0 .35rem; color: var(--muted); font-size: .9rem; }
 .privacy-note { margin-top: .25rem; }
 .presets { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin: 0 0 .5rem; padding: .8rem; border: 1px solid var(--line); border-radius: .5rem; }
 .presets legend { padding: 0 .35rem; }
+.demo-target { margin-bottom: .5rem; padding: 1rem; background: #eef7f3; border: 2px solid var(--green); border-radius: .6rem; }
+.demo-target h3 { margin: .15rem 0 .5rem; font-size: 1.35rem; }
+.demo-target p { margin: .45rem 0; }
+.demo-label { color: var(--green); font-size: .75rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+.try-note { padding: .65rem .75rem; background: white; border-left: 4px solid var(--yellow); }
+.target-links { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin: .8rem 0; }
+.target-links a { font-weight: 800; }
 .preset-button, .secondary-button { padding: .65rem .75rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: .4rem; font-weight: 750; cursor: pointer; }
 .preset-button:hover, .secondary-button:hover { border-color: var(--green); }
+.preset-button[aria-pressed="true"] { color: white; background: var(--green); border-color: var(--green); }
 .run-button { display: flex; justify-content: space-between; margin-top: .75rem; padding: .9rem 1rem; color: white; background: var(--green); border: 0; border-radius: .45rem; font-weight: 900; cursor: pointer; }
 .run-button:hover { background: var(--green-dark); }
 .run-button:disabled { opacity: .65; cursor: wait; }
@@ -102,6 +112,7 @@ summary { color: var(--green-dark); font-weight: 750; cursor: pointer; }
 pre { max-height: 18rem; overflow: auto; padding: .75rem; color: #eaf2f0; background: #132f2d; border-radius: .4rem; font: .78rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; }
 .result-actions { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
 .secondary-button { margin-top: 1rem; }
+.secondary-link { margin-top: 1rem; padding: .65rem .2rem; font-weight: 800; }
 .run-id { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
 
 .boundary > div { max-width: 65rem; }
