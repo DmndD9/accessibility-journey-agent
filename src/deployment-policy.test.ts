@@ -19,10 +19,10 @@ test("maps an approved hosted fixture to container-local loopback", () => {
 
 test("limits each client and releases the quota after the window", () => {
   const limiter = new SlidingWindowRunLimiter(2, 10, 1000);
-  assert.deepEqual(limiter.consume("judge", 0), { allowed: true });
-  assert.deepEqual(limiter.consume("judge", 100), { allowed: true });
-  assert.deepEqual(limiter.consume("judge", 200), { allowed: false, retryAfterSeconds: 1 });
-  assert.deepEqual(limiter.consume("judge", 1001), { allowed: true });
+  assert.deepEqual(limiter.consume("visitor", 0), { allowed: true });
+  assert.deepEqual(limiter.consume("visitor", 100), { allowed: true });
+  assert.deepEqual(limiter.consume("visitor", 200), { allowed: false, retryAfterSeconds: 1 });
+  assert.deepEqual(limiter.consume("visitor", 1001), { allowed: true });
 });
 
 test("enforces a global ceiling across clients", () => {
