@@ -11,7 +11,7 @@ export function assertDemoTarget(rawUrl: string, configuredHost: string | undefi
   const expectedHost = configuredHost.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
   const isProofFixture = DEMO_START_PATHS.has(target.pathname) && !target.search && !target.hash;
   if (target.host.toLowerCase() !== expectedHost || !isProofFixture) {
-    throw new Error("The public judge demo is restricted to its included proof fixtures.");
+    throw new Error("The hosted public demo is restricted to its included proof fixtures.");
   }
 }
 

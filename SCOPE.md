@@ -88,6 +88,6 @@ Run a goal against the intentionally broken demo site. The agent advances using 
 
 ## Decisions deliberately deferred
 
-- Public hosting versus a local-only judging package.
+- Public hosting versus a local-only distribution package.
 - Optional integration with axe-core after the task runner works.
 - Repo-connected automatic patching after the repair-brief workflow is proven.

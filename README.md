@@ -77,7 +77,7 @@ pnpm test
 pnpm run check
 ```
 
-## Deploy the protected judge demo on Render
+## Deploy the protected public demo on Render
 
 The repository includes a pinned Playwright `Dockerfile` and a Render Blueprint. Hosted mode is deliberately narrower than local mode:
 
@@ -88,7 +88,7 @@ The repository includes a pinned Playwright `Dockerfile` and a Render Blueprint.
 
 In Render, create a new Blueprint from this repository and provide `OPENAI_API_KEY` when prompted. Render supplies its external hostname automatically; ARIA Journey uses that value to ensure a hosted run targets its own proof fixture. The local clone remains capable of testing other authorized HTTP or HTTPS targets.
 
-The free Render plan is selected in `render.yaml`. Upgrade the instance in Render if cold-start time or browser memory becomes a problem during judging.
+The free Render plan is selected in `render.yaml`. Upgrade the instance in Render if cold-start time or browser memory becomes a problem during evaluation or regular use.
 
 ## OpenAI Build Week provenance
 
@@ -96,4 +96,4 @@ This is a new codebase created during the OpenAI Build Week submission period wi
 
 See [SCOPE.md](./SCOPE.md) for the product boundary, acceptance criteria, and non-goals.
 
-Judges can follow the focused [three-minute proof](./JUDGE_GUIDE.md). The [accessibility statement](./ACCESSIBILITY.md) records the current audit boundary. The project is available under the [MIT License](./LICENSE).
+Visitors can follow the focused [demo guide](./DEMO_GUIDE.md). The [accessibility statement](./ACCESSIBILITY.md) records the current audit boundary. The project is available under the [MIT License](./LICENSE).
