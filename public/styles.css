@@ -58,6 +58,7 @@ h2 { max-width: 18ch; margin: 0 0 1.5rem; font-size: clamp(2rem, 5vw, 3.5rem); l
 .workbench-heading h2 { margin-bottom: 0; }
 .workbench-heading > p { max-width: 46ch; color: #c9d8d4; }
 .workbench-grid { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 1rem; }
+.workbench-grid > * { min-width: 0; }
 form, .result-panel { padding: clamp(1rem, 3vw, 2rem); color: var(--ink); background: var(--panel); border-radius: .8rem; }
 form { display: grid; gap: .65rem; align-content: start; }
 label, legend { font-weight: 850; }
@@ -93,7 +94,7 @@ input:focus, textarea:focus { border-color: var(--green); }
 .outcome { padding: 1.25rem; border-left: 6px solid var(--green); background: #e6f4ef; border-radius: .4rem; }
 .outcome-barrier, .outcome-error { border-color: var(--orange); background: #fff0e8; }
 .outcome h4 { margin: .15rem 0 .5rem; font-size: 1.8rem; text-transform: capitalize; }
-.outcome p { margin: .5rem 0; }
+.outcome p { margin: .5rem 0; overflow-wrap: anywhere; }
 .run-meta { display: flex; gap: 2rem; margin: 1rem 0 0; }
 .run-meta div { display: flex; gap: .4rem; }
 .run-meta dt { font-weight: 800; }
